@@ -15,7 +15,8 @@ const child = spawn("node", ["--watch", "src/server.js"], {
 });
 
 let opened = false;
-const adminUrl = "http://localhost:4000/admin/login";
+const port = Number(process.env.PORT) || 4000;
+const adminUrl = `http://localhost:${port}/admin/login`;
 
 function forwardOutput(data, writer) {
   const text = data.toString();
@@ -23,6 +24,7 @@ function forwardOutput(data, writer) {
 
   if (!opened && text.includes("Open API health:")) {
     opened = true;
+    process.stdout.write(`\nOpen Admin panel: ${adminUrl}\n`);
     setTimeout(() => {
       spawn("cmd", ["/c", "start", "", adminUrl], {
         stdio: "ignore"
