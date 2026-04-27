@@ -4,15 +4,21 @@ let API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 let FRONTEND_BASE_URL = process.env.NEXT_PUBLIC_FRONTEND_BASE_URL || "";
 
 if (typeof window !== "undefined") {
-  if (window.location.port === "3001") {
-    API_BASE_URL = window.location.origin;
+  const { protocol, hostname, port, origin } = window.location;
+
+  if (!API_BASE_URL) {
+    if (port === "4000") {
+      API_BASE_URL = origin;
+    } else if (port === "3001") {
+      API_BASE_URL = `${protocol}//${hostname}:4000`;
+    }
   }
 
   if (!FRONTEND_BASE_URL) {
     FRONTEND_BASE_URL =
-      window.location.port === "3001"
+      port === "3001" || port === "4000"
         ? "http://localhost:5173"
-        : window.location.origin;
+        : origin;
   }
 }
 

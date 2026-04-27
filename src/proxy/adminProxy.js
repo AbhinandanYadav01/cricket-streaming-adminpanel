@@ -1,6 +1,6 @@
 import { createProxyMiddleware } from "http-proxy-middleware";
 
-const adminProxyTarget = process.env.ADMIN_PROXY_TARGET || "http://localhost:3002";
+const adminProxyTarget = process.env.ADMIN_PROXY_TARGET || "http://localhost:3001";
 
 const adminProxy = createProxyMiddleware({
   target: adminProxyTarget,

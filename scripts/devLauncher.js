@@ -15,7 +15,7 @@ const child = spawn("node", ["--watch", "src/server.js"], {
 });
 
 let opened = false;
-const adminUrl = "http://localhost:3001/admin/login";
+const adminUrl = "http://localhost:4000/admin/login";
 
 function forwardOutput(data, writer) {
   const text = data.toString();
