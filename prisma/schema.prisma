@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MatchStatus {
+  LIVE
+  UPCOMING
+  FINISHED
+}
+
+enum MatchType {
+  T20
+  ODI
+  TEST
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum AdminItemType {
+  LEAGUE
+  TEAM
+  HIGHLIGHT
+  PAGE
+  AD
+  USER
+}
+
+enum AdminItemStatus {
+  ACTIVE
+  DRAFT
+  INACTIVE
+}
+
+model Match {
+  id              String       @id @default(cuid())
+  slug            String       @unique
+  title           String
+  team1           String
+  team2           String
+  matchType       MatchType
+  venue           String
+  startTime       DateTime
+  status          MatchStatus
+  thumbnail       String?
+  summary         String?
+  score           String?
+  liveScore       String?
+  streams         Stream[]
+  logs            StreamLog[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([status, startTime])
+}
+
+model Stream {
+  id              String   @id @default(cuid())
+  matchId         String
+  label           String
+  iframeUrl       String
+  quality         String?
+  isActive        Boolean  @default(true)
+  displayOrder    Int      @default(1)
+  isPrimary       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  match           Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, isActive, displayOrder])
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  username      String?        @unique
+  email         String         @unique
+  passwordHash  String
+  role          UserRole       @default(USER)
+  isBanned      Boolean        @default(false)
+  refreshTokens RefreshToken[]
+  logs          StreamLog[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model RefreshToken {
+  id         String   @id @default(cuid())
+  token      String   @unique
+  userId     String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model StreamLog {
+  id         String   @id @default(cuid())
+  matchId     String
+  userId      String?
+  watchedAt   DateTime @default(now())
+  ipAddress   String?
+  match       Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([matchId, watchedAt])
+}
+
+model AdminItem {
+  id        String          @id @default(cuid())
+  type      AdminItemType
+  name      String
+  tag       String?
+  status    AdminItemStatus @default(ACTIVE)
+  meta      Json?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([type, status])
+}
+
+model AdminSettings {
+  id                   String  @id
+  backendApiBaseUrl    String
+  backendApiKey        String?
+  aiPrimaryProvider    String
+  aiSecondaryProvider  String
+  googleMapsApiKey     String?
+  googleClientId       String?
+  googleClientSecret   String?
+  openRouterBaseUrl    String
+  openRouterApiKey     String?
+  openRouterModel      String
+  groqBaseUrl          String
+  groqApiKey           String?
+  groqModel            String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
