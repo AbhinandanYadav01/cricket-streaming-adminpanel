@@ -1,24 +1,19 @@
 "use client";
 
-let API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
-let FRONTEND_BASE_URL = process.env.NEXT_PUBLIC_FRONTEND_BASE_URL || "";
+function normalizeBaseUrl(value) {
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return "";
+  return trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed;
+}
+
+let API_BASE_URL = normalizeBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL);
+let FRONTEND_BASE_URL = normalizeBaseUrl(process.env.NEXT_PUBLIC_FRONTEND_BASE_URL);
 
 if (typeof window !== "undefined") {
-  const { protocol, hostname, port, origin } = window.location;
-
-  if (!API_BASE_URL) {
-    if (port === "4000") {
-      API_BASE_URL = origin;
-    } else if (port === "3001") {
-      API_BASE_URL = `${protocol}//${hostname}:4000`;
-    }
-  }
+  const { hostname, origin } = window.location;
 
   if (!FRONTEND_BASE_URL) {
-    FRONTEND_BASE_URL =
-      port === "3001" || port === "4000"
-        ? "http://localhost:5173"
-        : origin;
+    FRONTEND_BASE_URL = hostname === "localhost" ? "http://localhost:5173" : origin;
   }
 }
 
@@ -58,9 +53,13 @@ function setStoredSession(token, user) {
 
 export async function request(path, options = {}) {
   const storedToken = getStoredToken();
+  const controller = new AbortController();
+  const { timeoutMs: timeoutMsRaw, headers: headersRaw, ...fetchOptions } = options;
+  const timeoutMs = Number(timeoutMsRaw) || 15000;
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const headers = {
     "Content-Type": "application/json",
-    ...(options.headers || {}),
+    ...(headersRaw || {}),
   };
   if (storedToken) {
     headers.Authorization = `Bearer ${storedToken}`;
@@ -71,14 +70,21 @@ export async function request(path, options = {}) {
     response = await fetch(`${API_BASE_URL}${path}`, {
       credentials: "include",
       headers,
-      ...options,
+      signal: controller.signal,
+      ...fetchOptions,
     });
   } catch (error) {
+    const hint =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "http://localhost:4000";
     const friendly = new Error(
-      `Failed to reach backend. Ensure the backend is running on http://localhost:3001.`,
+      `Failed to reach backend. Ensure the backend is running (expected at ${hint}).`,
     );
     friendly.cause = error;
     throw friendly;
+  } finally {
+    clearTimeout(timeout);
   }
 
   const data = await response.json().catch(() => ({}));

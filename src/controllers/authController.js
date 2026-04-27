@@ -26,20 +26,22 @@ function sanitizeUser(user) {
 }
 
 function setRefreshTokenCookie(res, refreshToken) {
+  const isProd = process.env.NODE_ENV === "production";
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
     sameSite: "lax",
-    secure: false,
+    secure: isProd,
     path: "/api/auth/refresh",
     maxAge: 7 * 24 * 60 * 60 * 1000
   });
 }
 
 function clearRefreshTokenCookie(res) {
+  const isProd = process.env.NODE_ENV === "production";
   res.clearCookie("refreshToken", {
     httpOnly: true,
     sameSite: "lax",
-    secure: false,
+    secure: isProd,
     path: "/api/auth/refresh"
   });
 }

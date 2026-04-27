@@ -10,10 +10,30 @@ import { attachAdminProxy } from "../proxy/adminProxy.js";
 dotenv.config();
 
 const app = express();
+app.disable("x-powered-by");
+const isProd = process.env.NODE_ENV === "production";
+
+function parseAllowedOrigins() {
+  const raw = String(process.env.CORS_ORIGINS || "").trim();
+  if (!raw) {
+    return ["http://localhost:5173", "http://localhost:4000"];
+  }
+
+  return raw
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
 
 app.use(
   cors({
-    origin: true,
+    origin: isProd
+      ? (origin, callback) => {
+          if (!origin) return callback(null, true);
+          const allowed = parseAllowedOrigins();
+          return callback(null, allowed.includes(origin));
+        }
+      : true,
     credentials: true,
   }),
 );
