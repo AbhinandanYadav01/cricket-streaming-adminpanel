@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   getLiveMatches,
+  getLiveScores,
   getMatchById,
   getMatches,
   getMatchBySlugController,
@@ -13,6 +14,7 @@ const router = Router();
 
 router.get("/matches", getMatches);
 router.get("/matches/live", getLiveMatches);
+router.get("/live-scores", getLiveScores);
 router.get("/matches/slug/:slug", getMatchBySlugController);
 router.get("/matches/:id", getMatchById);
 router.get("/match/:id/streams", getMatchStreams);

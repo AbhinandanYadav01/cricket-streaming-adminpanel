@@ -8,6 +8,7 @@ export function errorHandler(error, _req, res, _next) {
   const statusCode = error.statusCode || 500;
 
   res.status(statusCode).json({
-    message: error.message || "Internal server error"
+    message: error.message || "Internal server error",
+    ...(process.env.NODE_ENV === "production" ? {} : { details: error.data || null })
   });
 }

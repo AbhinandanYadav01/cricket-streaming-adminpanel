@@ -46,3 +46,8 @@ For production, set `CORS_ORIGINS` (comma-separated) in `.env`:
 CORS_ORIGINS="https://your-frontend.example,https://your-admin.example"
 ```
 
+## Live Scores (CricAPI / CricketData)
+
+To show real live scores, set `CRICAPI_API_KEY` in `.env` (server env) and use:
+
+- `GET /api/live-scores`

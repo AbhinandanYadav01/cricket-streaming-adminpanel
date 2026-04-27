@@ -7,6 +7,7 @@ import {
   logStreamWatch
 } from "../models/matchModel.js";
 import { resolveStreamSource } from "../utils/streamResolver.js";
+import { fetchCricapiScores } from "../services/cricapiScores.js";
 
 function detectStreamSourceType(stream = {}) {
   const explicitType = String(
@@ -206,6 +207,15 @@ export async function logWatchEvent(req, res, next) {
     res.status(201).json({
       message: "Watch logged"
     });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getLiveScores(_req, res, next) {
+  try {
+    const payload = await fetchCricapiScores();
+    res.json(payload);
   } catch (error) {
     next(error);
   }
